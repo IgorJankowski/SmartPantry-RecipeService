@@ -17,8 +17,12 @@ builder.Services.AddScoped<IRecipeService, RecipeServiceImpl>();
 // Configure HttpClient for Ingredient Service
 builder.Services.AddHttpClient<IIngredientService, IngredientService>(client =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["Services:IngredientService:BaseUrl"] 
-        ?? "https://localhost:7001");
+    var baseUrl = builder.Configuration["Services:IngredientService:BaseUrl"];
+    if (string.IsNullOrEmpty(baseUrl))
+    {
+        throw new InvalidOperationException("IngredientService BaseUrl is not configured.");
+    }
+    client.BaseAddress = new Uri(baseUrl);
     client.DefaultRequestHeaders.Add("Accept", "application/json");
 });
 
